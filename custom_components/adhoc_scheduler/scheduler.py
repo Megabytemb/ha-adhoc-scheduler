@@ -216,6 +216,8 @@ class Scheduler:
         )
         trigger_context = Context(user_id=user_id)
 
+        self.scheduled_actions.pop(action.id)
+
         if action.script is None:
             action.script = Script(self.hass, action.action_conf, action.name, DOMAIN)
 
@@ -227,7 +229,6 @@ class Scheduler:
 
         await action.script.async_run(context=trigger_context)
 
-        self.scheduled_actions.pop(action.id)
         await self._save_actions()
 
         _LOGGER.info("Ran scheduled Script: %s:%s", action.id, action.name)
