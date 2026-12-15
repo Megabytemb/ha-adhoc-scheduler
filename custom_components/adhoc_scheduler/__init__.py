@@ -5,10 +5,11 @@ https://github.com/Megabytemb/ha-adhoc-scheduler
 """
 from __future__ import annotations
 
+import voluptuous as vol
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_START, Platform
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
-import voluptuous as vol
 
 from .const import (
     DELETA_SCHEDULE_SERVICE_SCHEMA,
