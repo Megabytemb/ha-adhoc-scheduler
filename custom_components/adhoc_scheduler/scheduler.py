@@ -10,6 +10,7 @@ from homeassistant.core import (
     HassJob,
     HomeAssistant,
     ServiceCall,
+    callback,
 )
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.script import Script
@@ -68,6 +69,7 @@ class Scheduler:
         """Initialize the scheduler."""
         self.hass: HomeAssistant = hass
         self.scheduled_actions: dict[str, Action] = {}
+        self._listeners: list[CALLBACK_TYPE] = []
         self._store = Store[dict[str, dict]](
             hass,
             SCHEDULER_STORAGE_VERSION,
@@ -98,10 +100,47 @@ class Scheduler:
             self.scheduled_actions[action.id] = action
             await self._schedule_action(action)
 
+        self._notify_listeners()
+
+    @callback
+    def async_add_listener(self, listener: CALLBACK_TYPE) -> CALLBACK_TYPE:
+        """Register a callback fired whenever the scheduled actions change."""
+        self._listeners.append(listener)
+
+        @callback
+        def remove() -> None:
+            if listener in self._listeners:
+                self._listeners.remove(listener)
+
+        return remove
+
+    def _notify_listeners(self) -> None:
+        """Tell listeners the scheduled actions changed."""
+        for listener in list(self._listeners):
+            listener()
+
+    def get_schedules(self) -> list[dict]:
+        """Return pending schedules, soonest first."""
+        return [
+            {
+                "id": action.id,
+                "name": action.name,
+                "fire_time": action.fire_time.isoformat(),
+            }
+            for action in sorted(
+                self.scheduled_actions.values(), key=lambda a: a.fire_time
+            )
+        ]
+
+    async def get_schedule(self, call: ServiceCall) -> dict:
+        """Return pending schedules as a service response."""
+        return {"schedules": self.get_schedules()}
+
     async def _save_actions(self):
         """Write Actions to file to restore on Startup."""
         actions_dict = [action.to_dict() for action in self.scheduled_actions.values()]
         await self._store.async_save(actions_dict)
+        self._notify_listeners()
 
     async def _unschedule_action_by_id(self, action_id: str):
         """Unschedule Action via its ID."""

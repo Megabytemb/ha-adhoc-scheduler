@@ -22,6 +22,7 @@ CONF_DELAY_FROM = "delay_from"
 
 SERVICE_SCHEDULE = "schedule"
 SERVICE_DELETE_SCHEDULE = "delete_schedule"
+SERVICE_GET_SCHEDULE = "get_schedule"
 
 EVENT_ACTION_EXECUTED = DOMAIN + "_action_executed"
 

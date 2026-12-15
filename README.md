@@ -57,7 +57,7 @@ The native `delay` action in Home Assistant scripts and automations has signific
 
 ## 🛠️ Usage
 
-This integration adds two services to Home Assistant.
+This integration adds three services to Home Assistant.
 
 ### 1. `adhoc_scheduler.schedule`
 
@@ -167,6 +167,20 @@ action: adhoc_scheduler.delete_schedule
 data:
   id: "kitchen_light_timer"
 ```
+
+### 3. `adhoc_scheduler.get_schedule`
+
+Returns the pending schedules (soonest first) as a response. It takes no parameters.
+
+```yaml
+action: adhoc_scheduler.get_schedule
+response_variable: result
+# result.schedules -> [{id, name, fire_time}, ...]
+```
+
+### Calendar
+
+A **Scheduled actions** calendar entity shows every pending schedule as a one-minute event at its fire time.
 
 ---
 
