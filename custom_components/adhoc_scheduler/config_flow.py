@@ -24,4 +24,9 @@ class AdhocSchedulerConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             return self.async_create_entry(title=NAME, data={})
 
-        return self.async_show_form(step_id="user")
+        return self.async_show_form(
+            step_id="user",
+            description_placeholders={
+                "docs_url": "https://github.com/Megabytemb/ha-adhoc-scheduler"
+            },
+        )
