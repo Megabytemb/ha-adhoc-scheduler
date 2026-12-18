@@ -6,20 +6,24 @@ https://github.com/Megabytemb/ha-adhoc-scheduler
 
 from __future__ import annotations
 
+import voluptuous as vol
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_START, Platform
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 
 from .const import (
     DELETA_SCHEDULE_SERVICE_SCHEMA,
     DOMAIN,
     SCHEDULE_SERVICE_SCHEMA,
     SERVICE_DELETE_SCHEDULE,
+    SERVICE_GET_SCHEDULE,
     SERVICE_SCHEDULE,
 )
 from .scheduler import Scheduler
 
 PLATFORMS: list[Platform] = [
+    Platform.CALENDAR,
     Platform.SENSOR,
 ]
 
@@ -60,6 +64,14 @@ async def async_setup_entry(
         SERVICE_DELETE_SCHEDULE,
         async_handle_delete_schedule_service,
         schema=DELETA_SCHEDULE_SERVICE_SCHEMA,
+    )
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_SCHEDULE,
+        scheduler.get_schedule,
+        schema=vol.Schema({}),
+        supports_response=SupportsResponse.ONLY,
     )
 
     return True

@@ -39,6 +39,10 @@ schedule:
       selector:
         action:
 
+get_schedule:
+  name: Get Schedules
+  description: Return the list of pending scheduled actions.
+
 delete_schedule:
   name: Delete a Schedule
   description: Delete a previously scheduled action.
