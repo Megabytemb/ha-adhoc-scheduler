@@ -1,13 +1,16 @@
 """Sensor platform for adhoc_scheduler."""
+
 from __future__ import annotations
 
 from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, NAME
+from . import AdhocSchedulerConfigEntry
+from .const import NAME
 from .scheduler import Scheduler
+
+PARALLEL_UPDATES = 0
 
 ENTITY_DESCRIPTIONS = (
     SensorEntityDescription(
@@ -19,16 +22,16 @@ ENTITY_DESCRIPTIONS = (
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_devices: AddEntitiesCallback
-):
+    hass: HomeAssistant,
+    entry: AdhocSchedulerConfigEntry,
+    async_add_devices: AddEntitiesCallback,
+) -> None:
     """Set up the sensor platform."""
-    scheduler = hass.data[DOMAIN]["scheduler"]
-
     async_add_devices(
         ActionsCountSensor(
             config_entry=entry,
             entity_description=entity_description,
-            scheduler=scheduler,
+            scheduler=entry.runtime_data,
         )
         for entity_description in ENTITY_DESCRIPTIONS
     )
@@ -39,7 +42,7 @@ class ActionsCountSensor(SensorEntity):
 
     def __init__(
         self,
-        config_entry: ConfigEntry,
+        config_entry: AdhocSchedulerConfigEntry,
         entity_description: SensorEntityDescription,
         scheduler: Scheduler,
     ) -> None:
@@ -51,6 +54,6 @@ class ActionsCountSensor(SensorEntity):
         self._scheduler: Scheduler = scheduler
 
     @property
-    def native_value(self) -> str:
+    def native_value(self) -> int:
         """Return the native value of the sensor."""
         return len(self._scheduler.scheduled_actions)

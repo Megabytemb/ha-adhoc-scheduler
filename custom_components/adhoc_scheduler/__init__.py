@@ -3,6 +3,7 @@
 For more details about this integration, please refer to
 https://github.com/Megabytemb/ha-adhoc-scheduler
 """
+
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
@@ -22,13 +23,15 @@ PLATFORMS: list[Platform] = [
     Platform.SENSOR,
 ]
 
+type AdhocSchedulerConfigEntry = ConfigEntry[Scheduler]
 
-# https://developers.home-assistant.io/docs/config_entries_index/#setting-up-an-entry
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+
+async def async_setup_entry(
+    hass: HomeAssistant, entry: AdhocSchedulerConfigEntry
+) -> bool:
     """Set up this integration using UI."""
-    hass.data.setdefault(DOMAIN, {})
-
-    scheduler = hass.data[DOMAIN]["scheduler"] = Scheduler(hass)
+    scheduler = Scheduler(hass)
+    entry.runtime_data = scheduler
 
     async def _async_startup(event):
         """Init on startup."""
@@ -62,14 +65,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(
+    hass: HomeAssistant, entry: AdhocSchedulerConfigEntry
+) -> bool:
     """Handle removal of an entry."""
-    if unloaded := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
-        hass.data[DOMAIN].pop(entry.entry_id)
-    return unloaded
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
-async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+async def async_reload_entry(
+    hass: HomeAssistant, entry: AdhocSchedulerConfigEntry
+) -> None:
     """Reload config entry."""
     await async_unload_entry(hass, entry)
     await async_setup_entry(hass, entry)
