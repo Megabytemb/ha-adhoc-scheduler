@@ -27,3 +27,6 @@ jobs:
 
       - name: "Run"
         run: python3 -m ruff check .
+
+      - name: "Run tests"
+        run: python3 -m pytest

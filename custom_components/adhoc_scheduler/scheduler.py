@@ -1,4 +1,5 @@
 """Scheduler module for adhoc scheduler."""
+
 from dataclasses import dataclass
 from datetime import datetime as datetime_sys, timedelta
 from functools import partial
@@ -216,19 +217,30 @@ class Scheduler:
         )
         trigger_context = Context(user_id=user_id)
 
-        self.scheduled_actions.pop(action.id)
-
         if action.script is None:
             action.script = Script(self.hass, action.action_conf, action.name, DOMAIN)
+
+        self.scheduled_actions.pop(action.id, None)
+        await self._save_actions()
+
+        try:
+            result = await action.script.async_run(context=trigger_context)
+        except Exception:
+            _LOGGER.exception(
+                "Failed running scheduled Script: %s:%s", action.id, action.name
+            )
+            return
+
+        if result is None:
+            _LOGGER.warning(
+                "Scheduled Script did not run: %s:%s", action.id, action.name
+            )
+            return
 
         self.hass.bus.async_fire(
             EVENT_ACTION_EXECUTED,
             {"id": action.id, "name": action.name},
             context=trigger_context,
         )
-
-        await action.script.async_run(context=trigger_context)
-
-        await self._save_actions()
 
         _LOGGER.info("Ran scheduled Script: %s:%s", action.id, action.name)
